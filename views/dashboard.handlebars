@@ -1,0 +1,258 @@
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>Mis Tableros</h1>
+    <button class="btn" onclick="mostrarModalNuevoTablero()">+ Nuevo Tablero</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;">
+    {{#each tableros}}
+    <div style="background: var(--surface); padding: 1.5rem; border-radius: 0.8rem; border: 1px solid var(--border); display: flex; flex-direction: column;">
+        
+        <!-- Tablero Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+            <div>
+                <h3 style="margin: 0;">{{this.titulo}}</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.3rem 0 0 0;">{{this.descripcion}}</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-outline" style="padding: 0.4rem 0.6rem; font-size: 0.8rem;" onclick="abrirModalTablero('{{this.id}}', '{{this.titulo}}', '{{this.descripcion}}')">✏️</button>
+                <button class="btn btn-outline" style="padding: 0.4rem 0.6rem; font-size: 0.8rem; border-color: #ef4444; color: #ef4444;" onclick="eliminarTablero('{{this.id}}')">🗑️</button>
+            </div>
+        </div>
+        
+        <div style="margin-top: 1.5rem; flex-grow: 1;">
+            {{#each this.listas}}
+            <div style="margin-bottom: 1.5rem; background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 0.6rem; border: 1px dashed var(--border);">
+                <!-- Lista Header -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h4 style="margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary);">{{this.titulo}}</h4>
+                    <div style="display: flex; gap: 0.3rem;">
+                        <button class="btn btn-outline" style="padding: 0.2rem 0.4rem; font-size: 0.7rem; border: none;" onclick="abrirModalLista('{{../this.id}}', '{{this.id}}', '{{this.titulo}}')">✏️</button>
+                        <button class="btn btn-outline" style="padding: 0.2rem 0.4rem; font-size: 0.7rem; border: none; color: #ef4444;" onclick="eliminarLista('{{../this.id}}', '{{this.id}}')">🗑️</button>
+                    </div>
+                </div>
+                
+                <!-- Tarjetas -->
+                <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem;">
+                    {{#each this.tarjetas}}
+                    <div style="background: var(--background); padding: 0.8rem; border-radius: 0.4rem; font-size: 0.9rem; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; group">
+                        <div>
+                            <strong style="display: block; margin-bottom: 0.2rem;">{{this.titulo}}</strong>
+                            <span style="color: var(--text-muted); font-size: 0.85rem;">{{this.contenido}}</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                            <button class="btn btn-outline" style="padding: 0.2rem; font-size: 0.7rem; border: none; background: transparent;" onclick="abrirModalTarjeta('{{../this.id}}', '{{this.id}}', '{{this.titulo}}', '{{this.contenido}}')">✏️</button>
+                            <button class="btn btn-outline" style="padding: 0.2rem; font-size: 0.7rem; border: none; background: transparent; color: #ef4444;" onclick="eliminarTarjeta('{{../this.id}}', '{{this.id}}')">🗑️</button>
+                        </div>
+                    </div>
+                    {{/each}}
+                </div>
+                
+                <!-- Añadir Tarjeta Btn -->
+                <button class="btn btn-outline" style="width: 100%; border-style: dashed; padding: 0.5rem; font-size: 0.85rem;" onclick="abrirModalTarjeta('{{this.id}}')">+ Añadir Tarjeta</button>
+
+            </div>
+            {{/each}}
+        </div>
+
+        <!-- Añadir Lista Btn -->
+        <button class="btn btn-outline" style="width: 100%; margin-top: 1rem; padding: 0.8rem;" onclick="abrirModalLista('{{this.id}}')">+ Añadir Lista</button>
+    </div>
+    {{else}}
+    <div style="grid-column: 1 / -1; text-align: center; padding: 4rem; background: var(--surface); border-radius: 1rem; border: 2px dashed var(--border);">
+        <p style="color: var(--text-muted);">No tienes tableros todavía. ¡Crea el primero!</p>
+    </div>
+    {{/each}}
+</div>
+
+<!-- Modal Universal de Creación/Edición -->
+<div id="crudModal" style="display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8);">
+    <div style="background-color: var(--surface); margin: 10% auto; padding: 2rem; border: 1px solid var(--border); width: 90%; max-width: 500px; border-radius: 1rem;">
+        <h2 id="modalTitle" style="margin-top: 0;">Modal</h2>
+        
+        <input type="hidden" id="modalType">
+        <input type="hidden" id="modalParentId">
+        <input type="hidden" id="modalEntityId">
+
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+                <label id="labelTitulo">Título *</label>
+                <input type="text" id="inputTitulo" style="padding: 0.8rem; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--background); color: white;">
+            </div>
+            <div id="descContainer" style="display: flex; flex-direction: column; gap: 0.4rem;">
+                <label id="labelDesc">Descripción</label>
+                <textarea id="inputDesc" rows="3" style="padding: 0.8rem; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--background); color: white; resize: none;"></textarea>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1rem;">
+                <button type="button" class="btn btn-outline" onclick="cerrarModal()">Cancelar</button>
+                <button type="button" id="btnSaveModal" class="btn" onclick="guardarCambios()">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Universal de Eliminación -->
+<div id="deleteModal" style="display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8);">
+    <div style="background-color: var(--surface); margin: 15% auto; padding: 2rem; border: 1px solid var(--border); width: 90%; max-width: 400px; border-radius: 1rem; text-align: center;">
+        <h3 style="margin-top: 0; color: #ef4444;">Confirmar Eliminación</h3>
+        <p id="deleteModalText" style="margin: 1.5rem 0; color: var(--text-muted);">¿Estás seguro de que deseas eliminar esto?</p>
+        <div style="display: flex; justify-content: center; gap: 1rem;">
+            <button type="button" class="btn btn-outline" onclick="cerrarDeleteModal()">Cancelar</button>
+            <button type="button" id="btnConfirmDelete" class="btn" style="background-color: #ef4444; color: white; border: none;" onclick="ejecutarEliminacion()">Sí, Eliminar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Funciones globales (para onclick original de Nuevo Tablero)
+function mostrarModalNuevoTablero() {
+    abrirModalTablero();
+}
+
+// Control del Modal de CRUD
+const modal = document.getElementById('crudModal');
+const mType = document.getElementById('modalType');
+const mParentId = document.getElementById('modalParentId');
+const mEntityId = document.getElementById('modalEntityId');
+const iTitle = document.getElementById('inputTitulo');
+const iDesc = document.getElementById('inputDesc');
+const txtTitle = document.getElementById('modalTitle');
+const contDesc = document.getElementById('descContainer');
+const btnSaveModal = document.getElementById('btnSaveModal');
+
+function cerrarModal() {
+    modal.style.display = 'none';
+    iTitle.value = '';
+    iDesc.value = '';
+}
+
+// Modales de Apertura
+function abrirModalTablero(id = '', titulo = '', desc = '') {
+    mType.value = 'tablero';
+    mEntityId.value = id;
+    txtTitle.innerText = id ? 'Editar Tablero' : 'Crear Nuevo Tablero';
+    iTitle.value = titulo;
+    iDesc.value = desc;
+    contDesc.style.display = 'flex';
+    document.getElementById('labelDesc').innerText = 'Descripción';
+    modal.style.display = 'block';
+    iTitle.focus();
+}
+
+function abrirModalLista(tableroId, id = '', titulo = '') {
+    mType.value = 'lista';
+    mParentId.value = tableroId;
+    mEntityId.value = id;
+    txtTitle.innerText = id ? 'Editar Lista' : 'Añadir Nueva Lista';
+    iTitle.value = titulo;
+    contDesc.style.display = 'none'; // Listas no tienen descripción
+    modal.style.display = 'block';
+    iTitle.focus();
+}
+
+function abrirModalTarjeta(listaId, id = '', titulo = '', contenido = '') {
+    mType.value = 'tarjeta';
+    mParentId.value = listaId;
+    mEntityId.value = id;
+    txtTitle.innerText = id ? 'Editar Tarjeta' : 'Añadir Nueva Tarjeta';
+    iTitle.value = titulo;
+    iDesc.value = contenido;
+    contDesc.style.display = 'flex';
+    document.getElementById('labelDesc').innerText = 'Contenido';
+    modal.style.display = 'block';
+    iTitle.focus();
+}
+
+// POST/PUT genérico
+async function guardarCambios() {
+    const type = mType.value;
+    const parentId = mParentId.value;
+    const entityId = mEntityId.value;
+    const titulo = iTitle.value.trim();
+    const contenido = iDesc.value.trim();
+    
+    if (!titulo) return alert('El título es obligatorio.');
+
+    let url = '';
+    let body = {};
+
+    if (type === 'tablero') {
+        url = `/api/tableros${entityId ? '/' + entityId : ''}`;
+        body = { titulo, descripcion: contenido };
+    } else if (type === 'lista') {
+        url = `/api/tableros/${parentId}/listas${entityId ? '/' + entityId : ''}`;
+        body = { titulo };
+    } else if (type === 'tarjeta') {
+        url = `/api/listas/${parentId}/tarjetas${entityId ? '/' + entityId : ''}`;
+        body = { titulo, contenido };
+    }
+
+    // Prevenir doble clic
+    btnSaveModal.disabled = true;
+    btnSaveModal.innerText = 'Guardando...';
+
+    try {
+        const response = await fetch(url, {
+            method: entityId ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+
+        if (response.ok) {
+            window.location.reload();
+        } else {
+            const result = await response.json();
+            alert('Error: ' + (result.mensaje || 'Operación fallida'));
+            btnSaveModal.disabled = false;
+            btnSaveModal.innerText = 'Guardar';
+        }
+    } catch (e) {
+        alert('Error de conexión.');
+        btnSaveModal.disabled = false;
+        btnSaveModal.innerText = 'Guardar';
+    }
+}
+
+// Control del Modal de Eliminación (Remplaza a window.confirm)
+let urlAEliminar = '';
+const btnConfirmDelete = document.getElementById('btnConfirmDelete');
+
+function cerrarDeleteModal() {
+    document.getElementById('deleteModal').style.display = 'none';
+    urlAEliminar = '';
+}
+
+function eliminarConfirmado(url, nombreEntidad) {
+    urlAEliminar = url;
+    document.getElementById('deleteModalText').innerText = `¿Estás seguro de que deseas eliminar este ${nombreEntidad}? Esta acción no se puede deshacer.`;
+    document.getElementById('deleteModal').style.display = 'block';
+}
+
+async function ejecutarEliminacion() {
+    if (!urlAEliminar) return;
+
+    btnConfirmDelete.disabled = true;
+    btnConfirmDelete.innerText = 'Eliminando...';
+
+    try {
+        const response = await fetch(urlAEliminar, { method: 'DELETE' });
+        if (response.ok) {
+            window.location.reload();
+        } else {
+            alert('No se pudo eliminar el recurso.');
+            btnConfirmDelete.disabled = false;
+            btnConfirmDelete.innerText = 'Sí, Eliminar';
+            cerrarDeleteModal();
+        }
+    } catch(e) { 
+        alert('Error de conexión.'); 
+        btnConfirmDelete.disabled = false;
+        btnConfirmDelete.innerText = 'Sí, Eliminar';
+        cerrarDeleteModal();
+    }
+}
+
+function eliminarTablero(id) { eliminarConfirmado(`/api/tableros/${id}`, 'tablero y TODO su contenido interior'); }
+function eliminarLista(tableroId, id) { eliminarConfirmado(`/api/tableros/${tableroId}/listas/${id}`, 'lista'); }
+function eliminarTarjeta(listaId, id) { eliminarConfirmado(`/api/listas/${listaId}/tarjetas/${id}`, 'tarjeta'); }
+</script>
+

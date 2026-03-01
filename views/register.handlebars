@@ -1,0 +1,46 @@
+<div style="max-width: 400px; margin: 4rem auto; background: var(--surface); padding: 2rem; border-radius: 1rem; border: 1px solid var(--border);">
+    <h2 style="margin-top: 0; text-align: center;">Crea tu cuenta</h2>
+    <p style="text-align: center; color: var(--text-muted);">Únete a KanbanPro y organiza tus ideas</p>
+    
+    <form id="registerForm" style="display: flex; flex-direction: column; gap: 1rem;">
+        <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+            <label>Nombre Completo</label>
+            <input type="text" name="nombre" required style="padding: 0.8rem; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--background); color: white;">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+            <label>Email</label>
+            <input type="email" name="email" required style="padding: 0.8rem; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--background); color: white;">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+            <label>Contraseña</label>
+            <input type="password" name="password" required style="padding: 0.8rem; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--background); color: white;">
+        </div>
+        <button type="submit" class="btn" style="margin-top: 1rem; padding: 1rem;">Registrarme</button>
+    </form>
+    
+    <p style="text-align: center; margin-top: 2rem; font-size: 0.9rem;">
+        ¿Ya tienes cuenta? <a href="/login" style="color: var(--primary);">Inicia sesión</a>
+    </p>
+</div>
+
+<script>
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+
+    const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+    if (response.ok) {
+        alert('Cuenta creada. Ahora puedes iniciar sesión.');
+        window.location.href = '/login';
+    } else {
+        alert(result.mensaje || 'Error al registrarse');
+    }
+});
+</script>
